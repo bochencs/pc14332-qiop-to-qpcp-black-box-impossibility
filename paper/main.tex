@@ -1,0 +1,436 @@
+\pdftrailerid{}
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\emergencystretch=1.5em
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={},
+  pdfauthor={},
+  pdfsubject={},
+  pdfkeywords={},
+  pdfcreator={},
+  pdfproducer={}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\V}{\mathbb{V}}
+\newcommand{\M}{\mathbb{M}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\Ran}{\mathrm{Ran}}
+\newcommand{\ImSet}{\mathrm{Im}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\polylog}{\mathrm{polylog}}
+\newcommand{\SWAP}{\mathrm{SWAP}}
+\newcommand{\ECC}{\mathrm{ECC}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\ev}{\mathrm{ev}}
+\newcommand{\bin}{\mathrm{bin}}
+\newcommand{\dHam}{d_{\mathrm{Ham}}}
+
+\title{\textbf{Information-Theoretic Black-Box Compilation\\from Quantum IOPs to Quantum PCPs}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\begin{abstract}
+Sun and Vidick (TCC 2025; \texttt{arXiv:2601.12874}) introduced quantum interactive oracle proofs (qIOPs) and posed the open problem (\texttt{PC-14332}) of whether a generic information-theoretic black-box transformation compiles every qIOP for a promise problem into a quantum probabilistically checkable proof (qPCP) with $O(1)$ queries and a constant completeness-soundness gap. We resolve this problem across both its exponential-length and polynomial-length formulations through a four-theorem classification:
+\begin{enumerate}[leftmargin=2em,itemsep=3pt,topsep=4pt]
+  \item \textbf{Impossibility of Verifier-Black-Box Compilation for Strong qIOPs (Theorem~\ref{thm:bb-impossibility}):} In Sun and Vidick's formal strong qIOP model ($q(n) + d(n) = O(1)$ with returned prover message registers), we construct an explicit family of $2$-round strong qIOPs ($q(n) = 2k = O(1)$, $d(n) = 2k = O(1)$, zero verifier-to-prover classical bits, $c = 1$, $s = 2^{-k}$) that admits no polynomial-time verifier-black-box compiler into qPCPs of \emph{any} proof length (even unbounded proof length $L(n) = \infty$, even with $q_{\mathrm{PCP}}(n) = \poly(n)$ adaptive superposition proof queries, and even against an unrestricted white-box qPCP prover). Any compiler making $T_{\mathrm{calls}}$ forward black-box calls to the strong qIOP verifier channels and $T_{\mathrm{queries}}$ superposition-SWAP accesses has acceptance probability gap bounded by $4 k T_{\mathrm{calls}} T_{\mathrm{queries}} / 2^{n/2}$.
+  \item \textbf{Universal Classical Black-Box Compilation Contrast (Theorem~\ref{thm:classical-tree}):} Under the identical forward session-channel black-box interface, \emph{every} classical IOP (even with private verifier coins, private query locations, $\poly(n)$ rounds, and $2^{\poly(n)}$-bit prover messages) compiles into an exponential-length classical PCP with $q_{\mathrm{PCP}}(n) = q(n)$, one black-box verifier execution, and exact preservation of completeness and soundness. Together, Theorems~\ref{thm:bb-impossibility} and~\ref{thm:classical-tree} isolate \emph{in-place quantum modification of returned prover registers} as the exact physical obstruction to black-box strong qIOP compilation.
+  \item \textbf{Public-Coin, Public-Query Oracle Separation for Polynomial-Length Compilation (Theorem~\ref{thm:public-separation}):} For polynomial-communication qIOPs satisfying both public-query soundness (Chiesa and Hu, \texttt{arXiv:2609.37429}) and public verifier coins, we construct an explicit multilinear oracle problem over $\F_p^{2m}$ defined by the Walsh-Hadamard inner-product functional $\Lambda_{\mathrm{IP}}(F) = \sum_{z_A, z_B \in \{0,1\}^m} (-1)^{\langle z_A, z_B \rangle} F(z_A, z_B) \pmod p$. We prove that this problem admits an $(n+1)$-round public-coin, public-query polynomial-communication qIOP ($q(n) = O(1)$, $d(n) = 0$, $c = 1$, $s \le 1/3$), yet every witness-free $Q$-query quantum circuit with $2Q < 2^m = 2^{n/2}$ achieves \emph{identically zero} expected distinguishing gap between $\Lambda_{\mathrm{IP}}(F) = 1$ and $\Lambda_{\mathrm{IP}}(F) = 0$. Combining this exact Fourier vanishing theorem with 2D-eigenplane Marriott-Watrous witness-preserving amplification proves that every $\mathsf{QPCP}^{\mathcal{O}}(L(n), q'(n))$ verifier making $T(n)$ oracle queries requires $L(n) \cdot T(n) = \Omega(2^{n/2})$, ruling out all sub-exponential proof lengths $L(n) = 2^{o(n)}$.
+  \item \textbf{Tightness and Unrelativized Complexity Equivalence Barriers (Theorem~\ref{thm:barriers}):} We prove that neither impossibility theorem can be extended further by relativizing classical-oracle methods without resolving major open problems in complexity theory: (a)~$\mathsf{EXPSPACE} = \mathsf{NEXP}$ implies that $\mathsf{SQIOP}^{\mathcal{O}}(l \le 2^{\poly(n)}) \subseteq \allowbreak \mathsf{PCP}^{\mathcal{O}}(2^{\poly(n)}, \allowbreak O(1))$ holds for every classical oracle $\mathcal{O}$; and (b)~the inclusion $\mathsf{PromisePSPACE} \allowbreak \subseteq \allowbreak \mathsf{PromiseQPCP}(\poly(n), \allowbreak O(1))$ implies that $\mathsf{SQIOP}^{\mathcal{O}}(h = O(1),\, \allowbreak l = \poly(n),\, \allowbreak v = O(\log n),\, \allowbreak q + d = O(1)) \subseteq \allowbreak \mathsf{QPCP}^{\mathcal{O}}(\poly(n), \allowbreak O(1))$ holds for every classical oracle $\mathcal{O}$.
+\end{enumerate}
+All core algebraic and quantum-analytic theorems are formalized in Lean~4.35.0 (\texttt{lean/\allowbreak PC14332.lean}, zero \texttt{sorry}) and independently checked by a standalone Python standard-library verification suite (\texttt{verify\_\allowbreak pc14332.py}).
+\end{abstract}
+
+\section{Introduction and Problem Formulation}
+
+Classically, Interactive Oracle Proofs (IOPs) generalize Probabilistically Checkable Proofs (PCPs) to multi-round protocols in which a polynomial-time verifier reads only a small number of locations from long prover messages~\cite{BCS16,RRR16}. Two classical black-box compilation theorems link IOPs back to non-interactive PCPs:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item Every classical IOP with $h(n) \le \poly(n)$ rounds, total verifier-to-prover communication $v(n) \le \poly(n)$, prover communication $l(n) \le 2^{\poly(n)}$, and query complexity $q(n) = O(1)$ compiles black-box into an exponential-length static PCP of length $L(n) = 2^{\poly(n)}$ with $q_{\mathrm{PCP}}(n) = q(n) = O(1)$ by tabulating the prover's deterministic response tree across verifier message prefixes. In particular, when $v(n) = O(\log n)$ across all rounds and $l(n) = \poly(n)$, this static proof has polynomial length $L(n) = \poly(n)$.
+  \item Every public-coin classical IOP with $\polylog(n)$ rounds, polynomial communication, $O(1)$ queries, perfect completeness, and soundness error $O(1/\poly(n))$ compiles into a polynomial-length PCP via interactive composition~\cite{ABCY22}.
+\end{itemize}
+
+Sun and Vidick~\cite{SV25} (see also~\cite{SV26}) introduced the quantum counterparts of IOPs---general, restricted, and strong qIOPs---and constructed both a general qIOP for $\mathsf{QMA}$ with $q(n) = O(1)$ and $l(n) = \poly(n)$ (using pre-shared EPR pairs) and a strong qIOP for $\mathsf{QMA}$ with $q(n) + d(n) = O(1)$ and $l(n) = 2^{\poly(n)}$. Recently, Chiesa and Hu~\cite{CH26} constructed a commit-and-open compiler in the Quantum Random Oracle Model (QROM) mapping public-query qIOPs into succinct quantum arguments; however, their transformation retains interaction and achieves only computational soundness.
+
+Problem \texttt{PC-14332} asks whether an \emph{information-theoretic} generic (black-box) transformation turns a qIOP for a promise problem into a non-interactive qPCP with $O(1)$ queries and a constant completeness-soundness gap for the same problem:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Weakest positive form:} Compile every strong qIOP, regardless of its communication complexity $l(n)$, into a qPCP of at most exponential length $L(n) \le 2^{\poly(n)}$ with $q_{\mathrm{PCP}}(n) = O(1)$ and constant gap.
+  \item \textbf{Stronger positive form:} Preserve polynomial proof length $L(n) = \poly(n)$ for qIOPs with polynomial communication $l(n) = \poly(n)$ under round, message-length, or public-coin restrictions analogous to the classical theory.
+  \item \textbf{Negative resolution:} Prove that no such black-box transformation exists (for example, via an unconditional black-box or oracle separation between qIOPs and qPCPs).
+\end{itemize}
+
+We settle \texttt{PC-14332} in the negative across both forms, while establishing the exact structural and complexity-theoretic boundaries where black-box and relativizing methods terminate.
+
+\section{Formal Definitions of qIOPs, qPCPs, and Black-Box Compilers}
+
+For a finite-dimensional complex Hilbert space $\mathcal{H}$, let $\mathcal{L}(\mathcal{H})$ denote the space of linear operators on $\mathcal{H}$ and $\mathcal{D}(\mathcal{H}) := \{\rho \in \mathcal{L}(\mathcal{H}) : \rho \ge 0,\, \Tr(\rho) = 1\}$ the set of density operators. For $X \in \mathcal{L}(\mathcal{H})$, write $\|X\|_1 := \Tr(\sqrt{X^\dagger X})$ for the trace norm and $\|X\|_{\mathrm{op}} := \sup_{\|\psi\|_2 = 1} \|X \psi\|_2$ for the spectral norm.
+
+\begin{definition}[Quantum Channels with Queries; cf.~{\cite[Definitions~2.1--2.2]{SV25}}]\label{def:query-channel}
+Let $\mathsf{W} = (\mathsf{W}_1, \dots, \mathsf{W}_M)$ be an $M$-qubit message register and $\mathsf{R}$ a private verifier register containing an index subregister $\mathsf{I}$ of $k \lceil \log_2 M \rceil$ qubits and an active quantum workspace $\mathsf{R}_{\mathrm{q}}$ coupled to free polynomial-time classical randomized computation $\mathsf{R}_{\mathrm{cl}}$. A \emph{quantum channel with $k$ queries} on $\mathsf{W}$ is a completely positive trace-preserving (CPTP) map $\Lambda : \mathcal{D}(\mathcal{H}_{\mathsf{W}} \otimes \mathcal{H}_{\mathsf{R}}) \to \mathcal{D}(\mathcal{H}_{\mathsf{W}} \otimes \mathcal{H}_{\mathsf{R}'})$ of the form
+\[
+  \Lambda \;=\; \left(\sum_{s = (s_1, \dots, s_k) \in [M]^k} \Phi_{\mathsf{R}_{\mathrm{q}} \mathsf{S}_s, s} \otimes \M_{\mathsf{I}}^s\right) \circ \Psi_{\mathsf{R}},
+\]
+where $\Psi_{\mathsf{R}}$ acts solely on $\mathsf{R}$, $\M_{\mathsf{I}}^s(\sigma) = |s\rangle\langle s| \sigma |s\rangle\langle s|$ projects $\mathsf{I}$ onto tuple $s$, and $\Phi_{\mathsf{R}_{\mathrm{q}} \mathsf{S}_s, s}$ swaps the $k$-qubit subregister $\mathsf{S}_s = (\mathsf{W}_{s_1}, \dots, \mathsf{W}_{s_k})$ into private qubits, applies a quantum circuit of size $d(\Lambda)$ on $(\mathsf{R}_{\mathrm{q}}, \mathsf{S}_s)$, and swaps $\mathsf{S}_s$ back into $\mathsf{W}$. Its \emph{query complexity} is $q(\Lambda) = k$, its \emph{deciding complexity} is $d(\Lambda)$, and its \emph{message length} is $l(\Lambda) = M$.
+\end{definition}
+
+\begin{definition}[Restricted qIOPs, Strong qIOPs, and qPCPs; cf.~{\cite[Definitions~2.5, 2.9, 2.10]{SV25}}]\label{def:qiop}
+Fix a promise problem $\Pi = (\Pi_{\mathrm{YES}}, \Pi_{\mathrm{NO}})$ and parameters $h(n) \le \poly(n)$, $l(n)$, $q(n)$, $d(n)$, and completeness-soundness thresholds $0 \le s < c \le 1$ with constant gap $c - s = \Omega(1)$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Restricted qIOP ($\mathsf{QIOP}$):} On input $x \in \{0,1\}^n$, a uniform polynomial-time classical description specifies $h = h(n)$ verifier round channels $(\V_{x,1}, \dots, \V_{x,h})$. In round $i \in \{1, \dots, h\}$, the prover sends an $l_i(n)$-qubit register $\mathsf{W}_{i-1}$. The verifier applies a query channel $\V_{x,i}$ of query complexity $q_i(n)$ and deciding complexity $d_i(n)$ to $(\mathsf{W}_{i-1}, \mathsf{W}'_{i-1}, \mathsf{V}_{i-1})$---where $\mathsf{W}'_{i-1}$ holds any previously unreturned subregisters of earlier prover messages and $\mathsf{V}_{i-1}$ is the verifier's private state---returning a designated subregister of $(\mathsf{W}_{i-1}, \mathsf{W}'_{i-1})$ together with a classical message $\mathsf{J}_i \in \{0,1\}^{v_i(n)}$ (sending no freshly generated quantum states from $\mathsf{V}_{i-1}$), while updating its private state to $\mathsf{V}_i$. At round $h$, the first bit of $\mathsf{J}_h$ is the accept/reject output. Total resources are $l(n) = \sum_{i=1}^h l_i(n)$, $q(n) = \sum_{i=1}^h q_i(n)$, $d(n) = \sum_{i=1}^h d_i(n)$, and $v(n) = \sum_{i=1}^{h-1} v_i(n)$. The protocol is a \emph{qIOP} when $q(n) = O(1)$.
+  \item \textbf{Strong qIOP ($\mathsf{SQIOP}$):} A restricted qIOP in which $q(n) + d(n) = O(1)$ and the verifier returns the \emph{entire} prover message register $\mathsf{W}_{i-1}$ at the end of every round $i$ ($\mathsf{W}'_i$ is trivial for all $i$), so each round channel has signature
+  \[
+    \V_{x,i} : \mathcal{D}(\mathcal{H}_{\mathsf{W}_{i-1}} \otimes \mathcal{H}_{\mathsf{V}_{i-1}}) \longrightarrow \mathcal{D}(\mathcal{H}_{\mathsf{W}_{i-1}} \otimes \mathcal{H}_{\mathsf{J}_i} \otimes \mathcal{H}_{\mathsf{V}_i}).
+  \]
+  \item \textbf{Public-query and public-coin refinements:} Following Chiesa and Hu~\cite{CH26}, a qIOP satisfies \emph{public-query soundness} if soundness $\le s$ persists even when the queried index tuple $s^{(i)} \in [l_i(n)]^{q_i(n)}$ is revealed to the malicious prover immediately before and after each round-$i$ query. It is \emph{public-coin} if each verifier message $\mathsf{J}_i$ ($i < h$) consists solely of fresh uniform public random bits independent of prior query outcomes.
+  \item \textbf{Quantum PCP ($\mathsf{QPCP}(L(n), q_{\mathrm{PCP}}(n))$):} The $1$-message non-interactive special case ($h = 1$): given a single static $L(n)$-qubit quantum state $\rho \in \mathcal{D}((\C^2)^{\otimes L(n)})$, a polynomial-time quantum verifier reads $q_{\mathrm{PCP}}(n) = O(1)$ qubits of $\rho$ and outputs an accept/reject bit.
+\end{enumerate}
+In all cases, $\omega(\V_x)$ denotes the supremum of the verifier's acceptance probability over all computationally unbounded quantum prover strategies; $\Pi$ is decided with completeness $c$ and soundness $s$ if $\omega(\V_x) \ge c$ for all $x \in \Pi_{\mathrm{YES}}$ and $\omega(\V_x) \le s$ for all $x \in \Pi_{\mathrm{NO}}$.
+\end{definition}
+
+\begin{definition}[Verifier-Black-Box qPCP Compiler]\label{def:bb-compiler}
+A \emph{verifier-black-box compiler} from $h$-round strong qIOPs (with parameter tuple $(h, l, q, d, c, s)$) to qPCPs with proof length $L(n)$, query complexity $q_{\mathrm{PCP}}(n)$, and completeness-soundness thresholds $c' > s'$ ($c' - s' = \Omega(1)$) is a uniform quantum query algorithm $\mathcal{V}^{(\cdot)}$ with running-time and query bounds $(T_{\mathrm{calls}}(n), T_{\mathrm{queries}}(n))$ satisfying:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Forward session-channel black-box interface:} Given $1^n$, access to a single static quantum proof $\rho^* \in \mathcal{D}(\mathcal{H}_{\mathrm{PCP}})$ of $L(n)$ qubits, and black-box access to an $h$-round strong qIOP verifier $\V = (\V_1, \dots, \V_h)$, $\mathcal{V}^{\V}$ may open at most $T_{\mathrm{calls}}(n)$ verifier sessions $c \in \{1, \dots, T_{\mathrm{calls}}(n)\}$. Each session $c$ initializes a protected internal verifier workspace register $\mathsf{V}_0^{(c)} = |0\rangle\langle 0|$ inaccessible to $\mathcal{V}$; for $i = 1, \dots, h$, $\mathcal{V}$ may invoke $\V_i$ in the forward direction on any $l_i(n)$-qubit message register $\mathsf{M}_{c,i}$ supplied by $\mathcal{V}$ together with the protected session wire $\mathsf{V}_{i-1}^{(c)}$, receiving back $(\mathsf{M}_{c,i}, \mathsf{J}_i^{(c)})$ while the internal wire advances to $\mathsf{V}_i^{(c)}$. Because $\V_i$ is a randomized CPTP channel whose private workspace $\mathsf{V}_i^{(c)}$ is encapsulated between rounds, $\mathcal{V}$ cannot read $\mathsf{V}_i^{(c)}$ directly and cannot apply unitary inverses or reflections to $\V_i$.
+  \item \textbf{Superposition-SWAP register access:} Outside black-box invocations of $\V_i$, $\mathcal{V}$ holds $R \le \poly(n)$ message banks $\mathsf{M}_1, \dots, \mathsf{M}_R$ (which may be initialized as subregisters of the static proof $\rho^*$ or fresh $|0\rangle$ ancillas, and \emph{may be arbitrarily reused across multiple calls to $\V_i$}), together with a private auxiliary workspace $\mathsf{Aux}$ (containing an index register $\mathsf{I}$, a single-qubit probe register $\mathsf{A}$, all classical transcripts $\mathsf{J}_i^{(c)}$, and any remaining registers of $\rho^*$). Across the entire execution, $\mathcal{V}$ performs arbitrary unitary operations on $\mathsf{Aux}$ interleaved with at most $T_{\mathrm{queries}}(n)$ adaptive \emph{superposition-SWAP} gates accessing the message banks and static proof:
+  \[
+    U_{\SWAP}^{(r)} \;=\; \sum_{y \in [M_r]} |y\rangle\langle y|_{\mathsf{I}} \otimes \SWAP_{\mathsf{M}_{r,y}, \mathsf{A}},
+  \]
+  followed by a final projective measurement $\{\Pi_{\mathrm{acc}}, I - \Pi_{\mathrm{acc}}\}$ on $\mathsf{Aux}$. (Standard non-adaptive or classical-index $q_{\mathrm{PCP}}$-query qPCP access is the special case where $\mathsf{I}$ is measured before applying $U_{\SWAP}^{(r)}$ and $T_{\mathrm{queries}}(n) = q_{\mathrm{PCP}}(n)$.)
+  \item \textbf{Soundness and unrestricted white-box completeness:}
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item \emph{Completeness:} For every strong qIOP verifier $\V$ in the domain with $\omega(\V) \ge c$, there exists a static state $\rho^* \in \mathcal{D}(\mathcal{H}_{\mathrm{PCP}})$ (\emph{which may be chosen by an unbounded white-box prover with full knowledge of the internal description of $\V$}) such that $\Pr[\mathcal{V}^{\V}(\rho^*) = 1] \ge c'$.
+    \item \emph{Soundness:} For every strong qIOP verifier $\V$ in the domain with $\omega(\V) \le s$ and \emph{every} static state $\rho' \in \mathcal{D}(\mathcal{H}_{\mathrm{PCP}})$, $\Pr[\mathcal{V}^{\V}(\rho') = 1] \le s'$.
+  \end{itemize}
+\end{enumerate}
+\end{definition}
+
+\section{Impossibility of Verifier-Black-Box Strong qIOP Compilation vs.\ Universal Classical Compilation}
+
+We now prove our first main theorem: no polynomial-time verifier-black-box compiler exists from strong qIOPs to qPCPs, even for $2$-round protocols with zero verifier-to-prover classical messages, even if the static quantum proof $\rho^*$ has \emph{unbounded} length $L(n) = \infty$, and even if $T_{\mathrm{queries}}(n) = \poly(n)$ adaptive superposition queries are permitted. We then prove in Theorem~\ref{thm:classical-tree} that under the \emph{exact same} forward session-channel black-box interface, every classical IOP compiles into an exponential-length classical PCP.
+
+\begin{theorem}[Unconditional Impossibility of Verifier-Black-Box Strong qIOP-to-qPCP Compilation]\label{thm:bb-impossibility}
+Fix any integer $k \ge 1$ and input parameter $n \ge 1$, and set $N := 2^n$ and $M := 2^{3n}$. There exists an explicit family of $2$-round strong qIOP verifiers $\{\V^{(f_0, f_1)}\}$ indexed by pairs of functions $f_0, f_1 : \{0,1\}^n \to \{0,1\}^{3n}$, with resource parameters
+\[
+  h = 2, \qquad q(n) = 2k = O(1), \qquad d(n) = 2k = O(1), \qquad v(n) = 0, \qquad l(n) = k(2^{3n} + 1),
+\]
+satisfying:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Strong qIOP gap:} Whenever $f_0, f_1$ are injections with disjoint images $\ImSet(f_0) \cap \ImSet(f_1) = \emptyset$ (\texttt{YES} instances), $\omega(\V^{(f_0, f_1)}) = 1$. Whenever $f_0$ is injective and $f_1 = f_0$ (\texttt{NO} instances), $\omega(\V^{(f_0, f_0)}) = 2^{-k}$.
+  \item \textbf{Universal black-box compiler indistinguishability:} Let $\mathcal{V}^{(\cdot)}$ be \emph{any} verifier-black-box compiler (Definition~\ref{def:bb-compiler}) making at most $T_{\mathrm{calls}}$ session invocations and at most $T_{\mathrm{queries}}$ adaptive superposition-SWAP accesses to message banks and to a static quantum proof of \emph{arbitrary (even unbounded)} dimension. Then for \emph{every} pair of disjoint injections $f_0, f_1 : \{0,1\}^n \to \{0,1\}^{3n}$ and \emph{every} static quantum state $\rho^*$ (even chosen with full white-box knowledge of $(f_0, f_1)$),
+  \[
+    \left| \Pr\!\left[\mathcal{V}^{\V^{(f_0, f_1)}}(\rho^*) = 1\right] - \Pr\!\left[\mathcal{V}^{\V^{(f_0, f_0)}}(\rho^*) = 1\right] \right| \;\le\; \frac{4 k \, T_{\mathrm{calls}} \, T_{\mathrm{queries}}}{2^{n/2}}.
+  \]
+\end{enumerate}
+In particular, for every polynomial-time compiler ($T_{\mathrm{calls}}(n), T_{\mathrm{queries}}(n) \le \poly(n)$), choosing $k = 2$ ($q = 4, d = 4, c = 1, s = 1/4$) forces $c' - s' \le O(\poly(n) / 2^{n/2}) \to 0$: no constant completeness-soundness gap is achievable at any proof length $L(n)$.
+\end{theorem}
+
+\begin{lemma}[Sharp 1-Lipschitz Bound for Orthogonal Projection Probabilities]\label{lem:lipschitz}
+For any orthogonal projection $\Pi$ on a complex Hilbert space $\mathcal{H}$ and any two unit vectors $|u\rangle, |v\rangle \in \mathcal{H}$ ($\|u\|_2 = \|v\|_2 = 1$),
+\[
+  \bigl| \|\Pi u\|_2^2 - \|\Pi v\|_2^2 \bigr| \;\le\; \|u - v\|_2.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $x_1 = \|\Pi u\|_2$, $x_2 = \|(I - \Pi) u\|_2$, $y_1 = \|\Pi v\|_2$, $y_2 = \|(I - \Pi) v\|_2$, $d_1 = \|\Pi(u - v)\|_2$, and $d_2 = \|(I - \Pi)(u - v)\|_2$. By orthogonality, $x_1^2 + x_2^2 = 1 = y_1^2 + y_2^2$ and $d_1^2 + d_2^2 = \|u - v\|_2^2$. Set $D := x_1^2 - y_1^2 = -(x_2^2 - y_2^2)$, $A := (x_1 + y_1)^2 \ge 0$, and $B := (x_2 + y_2)^2 \ge 0$. By the reverse triangle inequality, $|x_1 - y_1| \le d_1$ and $|x_2 - y_2| \le d_2$, so $D^2 = (x_1 - y_1)^2 A \le d_1^2 A$ and $D^2 = (x_2 - y_2)^2 B \le d_2^2 B$. Moreover,
+\[
+  A + B = (x_1^2 + x_2^2) + (y_1^2 + y_2^2) + 2(x_1 y_1 + x_2 y_2) \le 2 + (x_1^2 + y_1^2) + (x_2^2 + y_2^2) = 4.
+\]
+If $A + B = 0$, then $A = 0$ and $D = 0$. Otherwise $A + B > 0$; multiplying $D^2 \le d_1^2 A$ by $B$ and $D^2 \le d_2^2 B$ by $A$ and adding gives $D^2 (A + B) \le (d_1^2 + d_2^2) A B$. Using $4 A B \le (A + B)^2$ yields
+\[
+  4 D^2 (A + B) \;\le\; (d_1^2 + d_2^2) \cdot 4 A B \;\le\; (d_1^2 + d_2^2) (A + B)^2.
+\]
+Dividing by $A + B > 0$ and applying $A + B \le 4$ gives $4 D^2 \le 4(d_1^2 + d_2^2)$, so $|D| \le \sqrt{d_1^2 + d_2^2} = \|u - v\|_2$.
+\end{proof}
+
+\begin{lemma}[Superposition-SWAP Commutator Localization and Injective Average]\label{lem:commutator}
+Let $Z_{r, y^*}$ denote the Pauli-$Z$ operator on coordinate $y^* \in \{0,1\}^{3n}$ of bank $r$, and let $U_{\SWAP}^{(r')} = \sum_{y \in \{0,1\}^{3n}} |y\rangle\langle y|_{\mathsf{I}} \otimes \SWAP_{\mathsf{M}_{r',y}, \mathsf{A}}$ act on $\mathcal{H}_{\mathrm{all}} = \mathcal{H}_{\mathsf{M}} \otimes \mathcal{H}_{\mathsf{Aux}}$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item If $r' \neq r$, then $[U_{\SWAP}^{(r')}, Z_{r, y^*}] = 0$.
+  \item If $r' = r$, then $[U_{\SWAP}^{(r)}, Z_{r, y^*}]$ vanishes on all index branches $y \neq y^*$ and satisfies $\|[U_{\SWAP}^{(r)}, Z_{r, y^*}] |\Phi\rangle\|_2^2 \le 4 \, \|(|y^*\rangle\langle y^*|_{\mathsf{I}} \otimes I) |\Phi\rangle\|_2^2$ for every $|\Phi\rangle \in \mathcal{H}_{\mathrm{all}}$.
+  \item For every injection $f : \{0,1\}^n \to \{0,1\}^{3n}$ and every state $|\Phi\rangle \in \mathcal{H}_{\mathrm{all}}$ independent of $x \in \{0,1\}^n$,
+  \[
+    \frac{1}{2^n} \sum_{x \in \{0,1\}^n} \left\| \bigl[U_{\SWAP}^{(r')}, Z_{r, f(x)}\bigr] |\Phi\rangle \right\|_2 \;\le\; \frac{2}{2^{n/2}} \, \|\Phi\|_2.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Item~(1) holds because the two operators act on disjoint tensor factors. For item~(2), on a computational basis state $|w\rangle_{\mathsf{M}_r} |y\rangle_{\mathsf{I}} |a\rangle_{\mathsf{A}} |e\rangle_{\mathrm{rest}}$, let $w' := w[y \leftarrow a]$ denote replacing bit $y$ of $w$ by $a$. Then
+\[
+  U_{\SWAP}^{(r)} Z_{r, y^*} |w, y, a, e\rangle = (-1)^{w_{y^*}} |w', y, w_y, e\rangle, \qquad Z_{r, y^*} U_{\SWAP}^{(r)} |w, y, a, e\rangle = (-1)^{w'_{y^*}} |w', y, w_y, e\rangle.
+\]
+Whenever $y \neq y^*$, $w'_{y^*} = w_{y^*}$, so the difference vanishes identically. When $y = y^*$, $|(-1)^{w_{y^*}} - (-1)^a| \in \{0, 2\}$ has square at most $4$; since $U_{\SWAP}^{(r)}$ is a permutation preserving the slice $y = y^*$, summing over all basis tuples with $y = y^*$ yields $\|[U_{\SWAP}^{(r)}, Z_{r, y^*}] |\Phi\rangle\|_2^2 \le 4 \, \|(|y^*\rangle\langle y^*|_{\mathsf{I}} \otimes I) |\Phi\rangle\|_2^2$. For item~(3), injectivity of $f$ implies that the orthogonal projections $\Pi_{f(x)} := |f(x)\rangle\langle f(x)|_{\mathsf{I}} \otimes I$ ($x \in \{0,1\}^n$) are pairwise orthogonal, so $\sum_{x \in \{0,1\}^n} \|\Pi_{f(x)} \Phi\|_2^2 \le \|\Phi\|_2^2$. By the Cauchy-Schwarz inequality,
+\[
+  \frac{1}{2^n} \sum_{x \in \{0,1\}^n} \left\| [U_{\SWAP}^{(r)}, Z_{r, f(x)}] |\Phi\rangle \right\|_2 \;\le\; \sqrt{ \frac{1}{2^n} \sum_{x \in \{0,1\}^n} 4 \, \|\Pi_{f(x)} \Phi\|_2^2 } \;\le\; \frac{2}{2^{n/2}} \, \|\Phi\|_2. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bb-impossibility}]
+\textbf{Step 1: Construction and analysis of $\V^{(f_0, f_1)}$.}
+We specify the single-block verifier ($k = 1$) and take $k$ independent parallel blocks for general $k \ge 1$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Round 1 ($\V_1^{(f_0, f_1)}$):} The prover sends a $k$-tuple of $M$-qubit registers $\mathsf{W}_0 = (\mathsf{W}_{0,1}, \dots, \mathsf{W}_{0,k})$, where each block $\mathsf{W}_{0,j}$ has $M = 2^{3n}$ qubits indexed by $y \in \{0,1\}^{3n}$. For each $j \in \{1, \dots, k\}$ independently, $\V_1$ samples uniform classical random bits $b_j \in_R \{0,1\}$ and $x_j \in_R \{0,1\}^n$ in its protected internal register $\mathsf{V}_1$, computes $y_j^* := f_{b_j}(x_j) \in \{0,1\}^{3n}$ in polynomial classical time, swaps the single qubit $\mathsf{W}_{0, j, y_j^*}$ ($q_1 = k$), applies the Pauli-$Z$ phase-flip gate $Z : |u\rangle \mapsto (-1)^u |u\rangle$ ($d_1 = k$), swaps it back, and returns $\mathsf{W}_0$ in full to the prover with an empty classical message ($\mathsf{J}_1 = \varepsilon$, $v(n) = 0$), retaining $b = (b_1, \dots, b_k) \in \{0,1\}^k$ in $\mathsf{V}_1$.
+  \item \emph{Round 2 ($\V_2$):} The prover sends a $k$-qubit register $\mathsf{W}_1 = (\mathsf{W}_{1,1}, \dots, \mathsf{W}_{1,k})$. The verifier swaps all $k$ qubits ($q_2 = k$), measures them in the computational basis ($d_2 = k$) to obtain $b' = (b'_1, \dots, b'_k) \in \{0,1\}^k$, and accepts iff $b' = b$.
+\end{itemize}
+Total swapped qubits are $q(n) = 2k$, total quantum gates are $d(n) = 2k$, and total prover communication is $l(n) = k(2^{3n} + 1)$.
+
+When $\ImSet(f_0) \cap \ImSet(f_1) = \emptyset$, the honest prover prepares $|+\rangle^{\otimes M}$ in each block $\mathsf{W}_{0,j}$, where $|+\rangle = (|0\rangle + |1\rangle)/\sqrt{2}$. Applying $Z$ at coordinate $y_j^*$ maps $|+\rangle^{\otimes M}$ to $\bigotimes_{y \neq y_j^*} |+\rangle_y \otimes |-\rangle_{y_j^*}$. Applying $H^{\otimes M}$ to the returned block yields $|e_{y_j^*}\rangle$ deterministically; measuring recovers $y_j^* = f_{b_j}(x_j)$ and uniquely identifies $b_j \in \{0,1\}$ by image disjointness, giving $\omega(\V^{(f_0, f_1)}) = 1$.
+
+When $f_1 = f_0$, for each block $j$ and both values $b_j \in \{0,1\}$, the reduced action of $\V_1$ on $\mathsf{W}_{0,j}$ is $\mathcal{Z}_{f_0}(\sigma) := 2^{-n} \sum_{x \in \{0,1\}^n} Z_{f_0(x)} \sigma Z_{f_0(x)}$, which is independent of $b_j$. Hence after Round~1 the joint state of the prover's registers and $\mathsf{V}_1$ is $\rho_{\mathrm{prover}}' \otimes (2^{-k} I_{2^k})_{\mathsf{V}_1}$. For any Round-2 prover POVM $\{E_{b'}\}_{b' \in \{0,1\}^k}$ ($\sum_{b'} E_{b'} = I$), the acceptance probability is $\sum_{b \in \{0,1\}^k} 2^{-k} \Tr(E_b \rho_{\mathrm{prover}}') = 2^{-k} \Tr(\rho_{\mathrm{prover}}') = 2^{-k}$, so $\omega(\V^{(f_0, f_0)}) = 2^{-k}$.
+
+\medskip
+\noindent\textbf{Step 2: Multi-query adaptive commutation and reverse-order multi-call hybrid.}
+Decompose the total compiler Hilbert space as $\mathcal{H}_{\mathrm{all}} = \mathcal{H}_{\mathsf{M}} \otimes \mathcal{H}_{\mathsf{Aux}}$, where $\mathcal{H}_{\mathsf{M}}$ holds all $M$-qubit message banks and $\mathcal{H}_{\mathsf{Aux}}$ holds $\mathsf{I}$, $\mathsf{A}$, all $T_{\mathrm{calls}}$ protected session wires $\mathsf{V}^{(c)}$ storing $b^{(c)} \in \{0,1\}^k$, and all remaining static proof registers (purifying $\V_2$ and intermediate CPTP maps on $\mathcal{H}_{\mathsf{Aux}}$ via Stinespring dilation).
+
+Consider first a single unit state $|\Psi\rangle \in \mathcal{H}_{\mathrm{all}}$, an injection $f : \{0,1\}^n \to \{0,1\}^{3n}$, and any post-call unitary sequence $\mathcal{U}_{\mathrm{after}} = V_L V_{L-1} \cdots V_1$ containing at most $T$ superposition-SWAP gates $U_{\SWAP}^{(r_t)}$, with all remaining gates acting purely on $\mathcal{H}_{\mathsf{Aux}}$ (commuting identically with $Z_{r, f(x)}$). Writing $|\Phi_s\rangle := V_{s-1} \cdots V_1 |\Psi\rangle$ (which has unit norm and is independent of $x$), the telescoping identity
+\[
+  \mathcal{U}_{\mathrm{after}} Z_{r, f(x)} |\Psi\rangle - Z_{r, f(x)} \mathcal{U}_{\mathrm{after}} |\Psi\rangle \;=\; \sum_{s=1}^L V_L \cdots V_{s+1} [V_s, Z_{r, f(x)}] |\Phi_s\rangle
+\]
+and Lemma~\ref{lem:commutator}(3) yield
+\[
+  \frac{1}{2^n} \sum_{x \in \{0,1\}^n} \left\| \mathcal{U}_{\mathrm{after}} Z_{r, f(x)} |\Psi\rangle - Z_{r, f(x)} \mathcal{U}_{\mathrm{after}} |\Psi\rangle \right\|_2 \;\le\; \frac{2 T}{2^{n/2}}.
+\]
+Let $\Pi_{\mathrm{acc}}^{\mathrm{full}} := I_{\mathcal{H}_{\mathsf{M}}} \otimes \Pi_{\mathrm{acc}}$ be the final acceptance projector on $\mathcal{H}_{\mathrm{all}}$. Because $Z_{r, f(x)}$ acts solely on $\mathcal{H}_{\mathsf{M}}$ and satisfies $Z_{r, f(x)}^2 = I$, we have $Z_{r, f(x)} \Pi_{\mathrm{acc}}^{\mathrm{full}} Z_{r, f(x)} = \Pi_{\mathrm{acc}}^{\mathrm{full}}$ (exact partial-trace no-signaling), so $\|\Pi_{\mathrm{acc}}^{\mathrm{full}} Z_{r, f(x)} \mathcal{U}_{\mathrm{after}} |\Psi\rangle\|_2^2 = \|\Pi_{\mathrm{acc}}^{\mathrm{full}} \mathcal{U}_{\mathrm{after}} |\Psi\rangle\|_2^2$. Applying Lemma~\ref{lem:lipschitz} (and convexity over mixed states) shows that replacing a single random phase-marking channel $\mathcal{Z}_f$ by $\id_{\mathcal{H}_{\mathsf{M}}}$, when followed only by $\mathcal{H}_{\mathsf{Aux}}$-operations and at most $T_{\mathrm{queries}}$ superposition-SWAP gates, changes the acceptance probability by at most $2 T_{\mathrm{queries}} / 2^{n/2}$ (\texttt{single\_\allowbreak call\_\allowbreak phaseMark\_\allowbreak gap\_\allowbreak le} in \texttt{lean/PC14332.lean}).
+
+To handle $T_{\mathrm{calls}} \ge 1$ session calls---including adaptive schedules that feed a returned bank $\mathsf{W}_0$ from earlier calls directly into later calls of $\V_1$---enumerate all $m := k T_{\mathrm{calls}}$ block phase-marking slots chronologically as $\tau = 1, \dots, m$. For $\V^{(f_0, f_*)}$ ($f_* \in \{f_0, f_1\}$), define the \emph{reverse-order hybrids} $\mathsf{H}_m, \mathsf{H}_{m-1}, \dots, \mathsf{H}_0$: in $\mathsf{H}_j$, slots $\tau \le j$ apply the genuine channel $\mathcal{Z}_{f_{b_\tau}}$, whereas all later slots $\tau \ge j + 1$ apply $\id_{\mathcal{H}_{\mathsf{M}}}$ (still sampling $b_\tau \in_R \{0,1\}$ in $\mathcal{H}_{\mathsf{Aux}}$). Then $\mathsf{H}_m$ is $\mathcal{V}^{\V^{(f_0, f_*)}}(\rho^*)$, while $\mathsf{H}_0$ is completely independent of $(f_0, f_*)$ and hence identical for $f_* = f_1$ and $f_* = f_0$. In each transition $\mathsf{H}_j \to \mathsf{H}_{j-1}$ ($1 \le j \le m$), all slots $\tau > j$ are already $\id_{\mathcal{H}_{\mathsf{M}}}$ even if $\mathcal{V}$ reuses $\mathsf{W}_0$ in later calls, so the only operations touching $\mathcal{H}_{\mathsf{M}}$ after slot $j$ are the $\le T_{\mathrm{queries}}$ remaining superposition-SWAP gates. Thus $|\Pr[\mathsf{H}_j = 1] - \Pr[\mathsf{H}_{j-1} = 1]| \le 2 T_{\mathrm{queries}} / 2^{n/2}$. Telescoping across all $2m$ transitions (\texttt{reverse\_\allowbreak hybrid\_\allowbreak two\_\allowbreak sided\_\allowbreak gap\_\allowbreak le}) gives
+\[
+  \left| \Pr\!\left[\mathcal{V}^{\V^{(f_0, f_1)}}(\rho^*) = 1\right] - \Pr\!\left[\mathcal{V}^{\V^{(f_0, f_0)}}(\rho^*) = 1\right] \right| \;\le\; 2 m \cdot \frac{2 T_{\mathrm{queries}}}{2^{n/2}} \;=\; \frac{4 k \, T_{\mathrm{calls}} \, T_{\mathrm{queries}}}{2^{n/2}}. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Universal Classical Strategy-Tree Black-Box Compilation]\label{thm:classical-tree}
+Let $\V_{\mathrm{cl}} = (\V_1, \dots, \V_h)$ be \emph{any} $h$-round classical IOP verifier with private verifier randomness $r$, private query index selections, classical verifier-to-prover messages $m_i \in \{0,1\}^{v_i(n)}$ ($i = 1, \dots, h-1$), prover message lengths $(l_1, \dots, l_h)$, and total query complexity $q(n) = \sum_{i=1}^h q_i(n)$. Under the exact same forward session-channel black-box interface as Definition~\ref{def:bb-compiler} ($T_{\mathrm{calls}} = 1$), there exists a deterministic black-box PCP compiler $\mathcal{V}_{\mathrm{cl}}^{\V_{\mathrm{cl}}}$ with static proof length
+\[
+  L(n) \;=\; \sum_{i=1}^h 2^{v_1(n) + \dots + v_{i-1}(n)} \, l_i(n)
+\]
+and query complexity $q_{\mathrm{PCP}}(n) = q(n)$ satisfying $\omega_{\mathrm{PCP}}(\mathcal{V}_{\mathrm{cl}}^{\V_{\mathrm{cl}}}) = \omega_{\mathrm{IOP}}(\V_{\mathrm{cl}})$.
+\end{theorem}
+
+\begin{proof}
+In a classical IOP, reading bits of round-$i$ message $\pi_i \in \{0,1\}^{l_i}$ does not modify $\pi_i$; hence the only information reaching the prover before round $i$ is the classical prefix $m_{<i} := (m_1, \dots, m_{i-1}) \in \{0,1\}^{v_1 + \dots + v_{i-1}}$. By convexity over prover randomness, $\omega_{\mathrm{IOP}}(\V_{\mathrm{cl}})$ is achieved by a deterministic strategy specifying $\pi_i(m_{<i}) \in \{0,1\}^{l_i}$ for every $(i, m_{<i})$. Tabulating $\Pi_{\mathrm{tree}} := (\pi_i(m_{<i}))_{i, m_{<i}} \in \{0,1\}^{L(n)}$ and forwarding each round-$i$ read query of $\V_i$ to block $\pi_i(m_{<i})$ inside a single forward session of $\V_{\mathrm{cl}}$ establishes a transcript-preserving bijection between deterministic interactive strategies and static $L(n)$-bit proofs (\texttt{classical\_\allowbreak strategy\_\allowbreak tree\_\allowbreak exact}), yielding $\omega_{\mathrm{PCP}}(\mathcal{V}_{\mathrm{cl}}^{\V_{\mathrm{cl}}}) = \omega_{\mathrm{IOP}}(\V_{\mathrm{cl}})$.
+\end{proof}
+
+\begin{remark}[Verifier-Channel Black-Box Interface vs.\ Shared Classical Oracles]\label{rem:interface}
+Theorems~\ref{thm:bb-impossibility} and~\ref{thm:classical-tree} share the exact same black-box boundary: the compiled verifier calls the interactive verifier's round channels $(\V_1, \dots, \V_h)$ in the forward direction without inspecting their internal source code or private coins. One must distinguish this \emph{verifier-channel black-box} model from a \emph{shared classical oracle} model exposing $\mathcal{O}(b, x) = f_b(x)$ directly to $\mathcal{V}$: (1) direct access to $\mathcal{O}(b, x) = f_b(x)$ lets $2$ queries $\mathcal{O}(0, 0^n)$ vs.\ $\mathcal{O}(1, 0^n)$ trivially break $f_1 = f_0$; and (2) as proved in Theorem~\ref{thm:barriers}(1), white-box access to $\V$ plus shared access to any classical oracle $\mathcal{O}$ at exponential proof length $L(n) = 2^{\poly(n)}$ hits the unrelativized $\mathsf{EXPSPACE} = \mathsf{NEXP}$ barrier.
+\end{remark}
+
+\section{Public-Coin, Public-Query Oracle Separation for Polynomial-Length Compilation}
+
+We next resolve the stronger positive form of \texttt{PC-14332} negatively: even for polynomial-communication qIOPs ($l(n) = \poly(n)$) that are simultaneously \emph{public-coin}, \emph{public-query}~\cite{CH26}, and perfectly complete ($c = 1$), no black-box or relativizing transformation can produce polynomial-length (or even $2^{o(n)}$-length) quantum PCPs.
+
+\begin{theorem}[Public-Coin, Public-Query Polynomial-Communication qIOP vs.\ Sub-Exponential qPCP Separation]\label{thm:public-separation}
+For every even integer $n = 2m \ge 2$, fix an odd prime $p \in (2^{2n}, 2^{2n+1})$. Let $\mathcal{P}_{\le 1}(\F_p^{2m})$ be the $\F_p$-vector space of $2m$-variate multilinear polynomials $F(x_1, \dots, x_m, y_1, \dots, y_m)$ of individual degree at most $1$ in each variable, and define the Walsh-Hadamard inner-product linear functional
+\[
+  \Lambda_{\mathrm{IP}}(F) \;:=\; \sum_{z_A \in \{0,1\}^m} \sum_{z_B \in \{0,1\}^m} (-1)^{\langle z_A, z_B \rangle} \, F(z_A, z_B) \;\pmod p, \qquad \langle z_A, z_B \rangle := \sum_{j=1}^m z_{A,j} z_{B,j}.
+\]
+Set $\mathcal{H}_b := \{F \in \mathcal{P}_{\le 1}(\F_p^{2m}) : \Lambda_{\mathrm{IP}}(F) = b\}$ for $b \in \F_p$, and consider the oracle promise problem $\Pi_{\mathrm{IP}}^{\mathcal{O}}$ given bit-XOR quantum query access $U_F : |x, y, u\rangle \mapsto |x, y, u \oplus \bin(F(x, y))\rangle$ to $F \in \mathcal{H}_1$ (\texttt{YES}) versus $F \in \mathcal{H}_0$ (\texttt{NO}):
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Public-coin, public-query polynomial-communication qIOP upper bound:} $\Pi_{\mathrm{IP}}^{\mathcal{O}}$ admits an $(n + 1)$-round public-coin, public-query restricted qIOP (Definition~\ref{def:qiop}(1) with immutable retained classical oracle messages, matching classical public-coin IOPs) with polynomial communication $l(n) = \poly(n)$, constant total proof query complexity $q(n) = O(1)$, zero quantum deciding gates $d(n) = 0$, $1$ classical evaluation query to $\mathcal{O}_F$, perfect completeness $c = 1$, and soundness $s \le 1/3$.
+  \item \textbf{Exact zero-gap multi-query quantum lower bound:} For \emph{every} witness-free quantum query circuit $\widetilde{V}^{U_F}$ making $Q$ quantum queries to $U_F$ (interleaved with arbitrary dimension-unrestricted unitaries), whenever $2 Q < 2^m = 2^{n/2}$,
+  \[
+    \E_{F \sim \mathcal{H}_1}\!\left[\Pr\bigl[\widetilde{V}^{U_F} = 1\bigr]\right] \;-\; \E_{F \sim \mathcal{H}_0}\!\left[\Pr\bigl[\widetilde{V}^{U_F} = 1\bigr]\right] \;=\; 0.
+  \]
+  \item \textbf{Exponential static quantum proof lower bound:} Let $V^{(\cdot)}$ be \emph{any} $\mathsf{QPCP}^{\mathcal{O}}(L(n), q'(n))$ verifier (even one reading all $q'(n) = L(n)$ qubits of its static quantum proof) making at most $T(n)$ quantum queries to $U_F$ and achieving completeness $c'$ on $\mathcal{H}_1$ and soundness $s'$ on $\mathcal{H}_0$ with constant gap $\Delta := c' - s' > 0$. Then for all sufficiently large $n$,
+  \[
+    L(n) \cdot T(n) \;\ge\; \Omega_{\Delta}\!\left(2^{n/2}\right).
+  \]
+  In particular, for every polynomial-time verifier ($T(n) = \poly(n)$), $L(n) = 2^{\Omega(n)}$, excluding all polynomial and sub-exponential proof lengths $L(n) = 2^{o(n)}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Part 1: Degree-2 sumcheck with unique-decoding-radius PCPP verification.}
+Define $\Phi(x_1, \dots, x_m, y_1, \dots, y_m) := \prod_{j=1}^m (1 - 2 x_j y_j) \in \F_p[x, y]$. On $\{0,1\}^m \times \{0,1\}^m$, $\Phi(z_A, z_B) = (-1)^{\langle z_A, z_B \rangle} \pmod p$. Both $\Phi$ and $F \in \mathcal{P}_{\le 1}(\F_p^{2m})$ have individual degree at most $1$ in each variable $w = (w_1, \dots, w_n) := (x_1, \dots, x_m, y_1, \dots, y_m)$, so their product $G(w) := \Phi(w) F(w)$ has \emph{individual degree at most $2$} in each $w_i$ and satisfies $\sum_{w \in \{0,1\}^n} G(w) = \Lambda_{\mathrm{IP}}(F)$ in $\F_p$.
+
+Fix a polynomial-time encodable and decodable binary linear code $\ECC : \{0,1\}^k \to \{0,1\}^{m_{\ECC}}$ encoding coefficient triples $(a, b, c) \in \F_p^3$ ($k = 3 \lceil \log_2 p \rceil = \Theta(n)$, $m_{\ECC} = \Theta(n)$) with constant relative minimum distance $\delta_{\ECC} \in (0, 1)$, so $d_{\min} \ge \delta_{\ECC} m_{\ECC}$. Let $\delta_0 \in (0, 1)$ be the universal proximity constant of the constant-query PCPP for \texttt{Circuit Value}~\cite{BGHSV06} (amplified to soundness error $\le 1/6$ with $q(n) = O(1)$ public queries and completeness $1$), and choose the proximity threshold \emph{strictly inside the unique-decoding radius} of $\ECC$:
+\[
+  \delta_{\mathrm{prox}} \;:=\; \min\!\left(\frac{\delta_0}{2},\; \frac{\delta_{\ECC}}{3}\right) \;<\; \frac{\delta_{\ECC}}{2}, \qquad r_{\mathrm{prox}} \;:=\; \lfloor \delta_{\mathrm{prox}} m_{\ECC} \rfloor, \quad 2 r_{\mathrm{prox}} < d_{\min}.
+\]
+In rounds $i = 1, \dots, n$, given previous public challenges $r_1, \dots, r_{i-1} \in \F_p$, the honest prover computes the \emph{quadratic} univariate sumcheck polynomial~\cite{LFKN92}
+\[
+  g_i(X) \;:=\; \sum_{w_{i+1}, \dots, w_n \in \{0,1\}} G(r_1, \dots, r_{i-1}, X, w_{i+1}, \dots, w_n) \;=\; a_i + b_i X + c_i X^2 \;\in\; \F_p[X]
+\]
+and sends $C_i = \ECC(a_i, b_i, c_i) \in \{0,1\}^{m_{\ECC}}$ (retained untouched with $0$ queries in rounds $1, \dots, n$); the verifier then broadcasts $r_i \in_R \F_p$. In round $n + 1$, the verifier queries $v^* := F(r_1, \dots, r_n)$ once, computes $G^* := \Phi(r_1, \dots, r_n) v^* \bmod p$, receives a $\poly(n)$-bit PCPP witness $\pi_{\mathrm{PCPP}}$ certifying at relative proximity $\delta_{\mathrm{prox}} / n$ that every retained block $\widetilde{C}_i$ is a valid codeword $\ECC(a_i, b_i, c_i)$ whose decoded quadratics $\tilde{g}_i(X) = a_i + b_i X + c_i X^2$ satisfy $\tilde{g}_1(0) + \tilde{g}_1(1) \equiv 1$, $\tilde{g}_i(r_i) \equiv \tilde{g}_{i+1}(0) + \tilde{g}_{i+1}(1)$ ($1 \le i < n$), and $\tilde{g}_n(r_n) \equiv G^* \pmod p$, and reads $q(n) = O(1)$ bits via the PCPP verifier.
+
+Completeness on $\mathcal{H}_1$ is $1$. For soundness on $F \in \mathcal{H}_0$: each retained string $\widetilde{C}_i$ is fixed \emph{before} $r_i \in_R \F_p$ is sampled. Because $2 r_{\mathrm{prox}} < d_{\min}$, the Hamming triangle inequality (\texttt{unique\_\allowbreak decoding\_\allowbreak non\_\allowbreak switching}) ensures that at most one codeword $C_i^* = \ECC(a_i^*, b_i^*, c_i^*)$ satisfies $\dHam(\widetilde{C}_i, C_i^*) \le r_{\mathrm{prox}}$, uniquely fixing $\tilde{g}_i^*(X)$ (or $\bot$) prior to $r_i$ and preventing post-challenge codeword switching. Whenever $\tilde{g}_i^*$ sums on $\{0,1\}$ to a false claim $S_i' \neq S_i(r_1, \dots, r_{i-1})$, $\tilde{g}_i^*$ and the true degree-$\le 2$ partial sum $g_i^{\mathrm{true}}$ are distinct polynomials of degree at most $2$, so $\Pr_{r_i}[\tilde{g}_i^*(r_i) = g_i^{\mathrm{true}}(r_i)] \le 2/p$ (\texttt{quadratic\_\allowbreak collision\_\allowbreak card\_\allowbreak le\_\allowbreak two}). By a union bound over $n$ rounds, with probability at least $1 - 2n/p$, $(\widetilde{C}_1, \dots, \widetilde{C}_n)$ has relative Hamming distance $> \delta_{\mathrm{prox}} / n$ from all accepting codeword tuples, causing the PCPP verifier to reject with probability $\ge 5/6$. Hence total soundness error is at most $2n/p + 1/6 \le 2n / 2^{2n} + 1/6 \le 1/3$.
+
+\medskip
+\noindent\textbf{Part 2: Hadamard bipartite flattening rank and exact zero quantum-query gap.}
+In the boolean-cube Lagrange basis $L_{z_A, z_B}(x, y) = L_{z_A}(x) L_{z_B}(y)$ where $L_z(u) = \prod_{j=1}^m (z_j u_j + (1 - z_j)(1 - u_j))$, every $F \in \mathcal{V}_n := \mathcal{P}_{\le 1}(\F_p^{2m})$ expands uniquely as $F = \sum_{z_A, z_B} F(z_A, z_B) L_{z_A, z_B}$, identifying $\mathcal{V}_n \cong \F_p^{2^m \times 2^m}$ and each dual functional $W \in \mathcal{V}_n^*$ with the matrix $M(W)_{z_A, z_B} := W(L_{z_A, z_B})$. For $\Lambda_{\mathrm{IP}}$, $M(\Lambda_{\mathrm{IP}}) = H_m$ is the $2^m \times 2^m$ Walsh-Hadamard matrix satisfying $H_m^2 = 2^m I_{2^m}$ (\texttt{hadamardMatrix\_\allowbreak mul\_\allowbreak self}). Since $p$ is odd, $2^m \in \F_p^\times$, so $H_m$ has full rank $2^m$; hence $c H_m \neq \sum_{t=1}^K u_t v_t^\top$ for every $c \in \F_p^\times$ and $K < 2^m$ (\texttt{hadamard\_\allowbreak ne\_\allowbreak sum\_\allowbreak rank\_\allowbreak one\_\allowbreak of\_\allowbreak lt}). Conversely, every point evaluation $\ev_{(x, y)}(F) = F(x, y)$ has rank-$\le 1$ matrix $M(\ev_{(x, y)})_{z_A, z_B} = L_{z_A}(x) L_{z_B}(y)$.
+
+For any witness-free $Q$-query quantum circuit $\widetilde{V}^{U_F}$ initialized at a fixed state $\sigma_0$, expanding the single-value bit-XOR action $V_v : |u\rangle \mapsto |u \oplus \bin(v)\rangle$ in the $\F_p$-Fourier basis ($\omega_p := e^{2\pi i / p}$) as $V_v = \sum_{a \in \F_p} \omega_p^{a v} \widehat{V}_a$ expresses
+\[
+  U_F \;=\; \sum_{(x, y) \in \F_p^{2m}} \sum_{a \in \F_p} \omega_p^{a \langle \ev_{(x, y)}, F \rangle} \bigl(|x, y\rangle\langle x, y| \otimes \widehat{V}_a\bigr).
+\]
+Expanding the $Q$ factors of $U_F$ and $Q$ factors of $U_F^\dagger$ in $\Pr[\widetilde{V}^{U_F} = 1]$ yields
+\[
+  \Pr\bigl[\widetilde{V}^{U_F} = 1\bigr] \;=\; \sum_{\gamma} \alpha_\gamma \, \omega_p^{\langle W_\gamma, F \rangle}, \qquad W_\gamma \;=\; \sum_{t=1}^Q a_{\gamma, t} \, \ev_{(x_{\gamma, t}, y_{\gamma, t})} \;-\; \sum_{t=1}^Q a'_{\gamma, t} \, \ev_{(x'_{\gamma, t}, y'_{\gamma, t})},
+\]
+so every $M(W_\gamma)$ is a sum of at most $2Q$ rank-$1$ outer products. Over each affine hyperplane $\mathcal{H}_b$, character orthogonality gives $\E_{F \sim \mathcal{H}_b}[\omega_p^{\langle W, F \rangle}] = 0$ whenever $W \notin \mathrm{span}_{\F_p}\{\Lambda_{\mathrm{IP}}\}$. When $2Q < 2^m$, Hadamard rank excludes every $W_\gamma = c \Lambda_{\mathrm{IP}}$ with $c \neq 0$, leaving only $W_\gamma = 0$, whose character equals $1$ on both $\mathcal{H}_1$ and $\mathcal{H}_0$. Thus $\E_{F \sim \mathcal{H}_1}[\Pr[\widetilde{V}^{U_F} = 1]] - \E_{F \sim \mathcal{H}_0}[\Pr[\widetilde{V}^{U_F} = 1]] = 0$ (\texttt{quantum\_\allowbreak query\_\allowbreak zero\_\allowbreak gap\_\allowbreak of\_\allowbreak lt}).
+
+\medskip
+\noindent\textbf{Part 3: 2D-eigenplane Marriott-Watrous amplification and witness elimination.}
+Let $V^{U_F}$ be a $\mathsf{QPCP}^{\mathcal{O}}(L, q')$ verifier using an $L$-qubit witness register $\mathsf{W}_{\mathrm{PCP}}$, ancilla $|0\rangle_{\mathsf{Anc}}$, and $T$ queries to self-adjoint $U_F$, with completeness $c'$ on $\mathcal{H}_1$ and soundness $s'$ on $\mathcal{H}_0$ ($\Delta := c' - s' > 0$). Purify $V^{U_F}$ to a $T$-query unitary $\mathcal{U}_F$, and set $\Pi_0 := I_{2^L} \otimes |0\rangle\langle 0|_{\mathsf{Anc}}$ and $Q_F := \mathcal{U}_F^\dagger \Pi_{\mathrm{acc}} \mathcal{U}_F$. On $\Ran(\Pi_0) \cong (\C^2)^{\otimes L}$, $M_F := \Pi_0 Q_F \Pi_0$ has orthonormal eigenbasis $\{|v_j\rangle\}_{j=1}^{2^L}$ with eigenvalues $\lambda_j \in [0, 1]$ satisfying $\max_j \lambda_j \ge c'$ on $\mathcal{H}_1$ and $\max_j \lambda_j \le s'$ on $\mathcal{H}_0$.
+
+Following Marriott and Watrous~\cite{MW05}, perform $2K$ alternating projective measurements of $\{Q_F, I - Q_F\}$ and $\{\Pi_0, I - \Pi_0\}$ starting from $\rho \otimes |0\rangle\langle 0|_{\mathsf{Anc}}$ ($b_0 := 1$) using $Q_{\mathrm{tot}} = 2 K T$ queries to $U_F$, recording outcomes $(a_1, b_1, \dots, a_K, b_K)$ and match indicators $m_{2r-1} = \mathbf{1}\{a_r = b_{r-1}\}$, $m_{2r} = \mathbf{1}\{b_r = a_r\}$, and accepting iff $\sum_{t=1}^{2K} m_t \ge K(c' + s')$. Each eigenvector $|v_j\rangle$ evolves within an invariant $2$-dimensional Jordan subspace $\mathcal{S}_j$ in which $(m_1, \dots, m_{2K})$ are i.i.d.\ $\mathrm{Bernoulli}(\lambda_j)$ (\texttt{marriott\_\allowbreak watrous\_\allowbreak two\_\allowbreak step\_\allowbreak prob}). Choosing $K := \lceil (2L + 4) \ln 2 / \Delta^2 \rceil = \Theta((L + 1)/\Delta^2)$, Hoeffding's inequality ensures $\Pr[\widetilde{V}^{U_F}(|v_{j^*}\rangle\langle v_{j^*}|) = 1] \ge 1 - 2^{-2L-4} \ge 1/2$ on $\mathcal{H}_1$ and $\Pr[\widetilde{V}^{U_F}(\rho) = 1] \le 2^{-2L-4}$ for all $\rho$ on $\mathcal{H}_0$. Feeding the fixed maximally mixed state $\rho_{\mathrm{mix}} := 2^{-L} I_{2^L}$ yields a witness-free $Q_{\mathrm{tot}}$-query circuit with $\Pr[\widetilde{V}^{U_F}(\rho_{\mathrm{mix}}) = 1] \ge 2^{-L} \cdot (1/2) = 2^{-(L+1)}$ on $\mathcal{H}_1$ (\texttt{maximally\_\allowbreak mixed\_\allowbreak domination}) and $\le 2^{-2L-4}$ on $\mathcal{H}_0$. Since $2^{-(L+1)} > 2^{-2L-4}$, Part~2 (\texttt{qpcp\_\allowbreak witness\_\allowbreak query\_\allowbreak lower\_\allowbreak bound}) forces $2 Q_{\mathrm{tot}} = 4 K T \ge 2^{n/2}$, i.e., $(L(n) + 1) T(n) \ge \Omega(\Delta^2 2^{n/2})$.
+\end{proof}
+
+\begin{remark}[Constant-Round Private-Coin Public-Query Variant via Permutation Set Non-Equality]\label{rem:perm-set}
+If private verifier coins are permitted while retaining public-query soundness and $h = 2$ messages, Oracle Permutation Set Non-Equality separates $2$-message strong qIOPs ($l = 2, q = 2, d = 0, c = 1, s = 1/4$) from sub-exponential qPCPs: let $\mathcal{O}(b, x) = f_b(x)$ for injections $f_0, f_1 : \{0,1\}^n \to \{0,1\}^{3n}$ with either $\ImSet(f_0) \cap \ImSet(f_1) = \emptyset$ (\texttt{YES}) or \emph{$f_1 = f_0 \circ \pi$ for an unknown uniformly random permutation $\pi \in S_{2^n}$} (\texttt{NO}, so $\ImSet(f_1) = \ImSet(f_0)$ without pointwise equality $f_1 = f_0$). Sending $y_j = f_{b_j}(x_j)$ ($j = 1, 2$) and checking $(b'_1, b'_2) = (b_1, b_2)$ gives a $2$-message public-query strong qIOP, whereas Marriott-Watrous witness elimination plus the quantum collision lower bound~\cite{AS04,Aar12} forces $L(n) \cdot T(n) = 2^{\Omega(n)}$. Theorem~\ref{thm:barriers}(2) explains why private coins (at $h = O(1)$) or super-logarithmic communication/rounds (at public coins, as in Theorem~\ref{thm:public-separation}) are unavoidable in any classical-oracle separation.
+\end{remark}
+
+\section{Tightness and Unrelativized Complexity Equivalence Barriers}
+
+\begin{theorem}[Classical-Oracle Compilation Barriers]\label{thm:barriers}\leavevmode
+\begin{enumerate}[leftmargin=2em,itemsep=3pt,topsep=3pt]
+  \item \textbf{Exponential-length white-box and classical-oracle barrier:} If $\mathsf{EXPSPACE} = \mathsf{NEXP}$, then for \emph{every} classical oracle $\mathcal{O} : \{0,1\}^* \to \{0,1\}$,
+  \[
+    \mathsf{SQIOP}^{\mathcal{O}}\bigl(h \le \poly(n),\, l \le 2^{\poly(n)},\, q = O(1),\, d = O(1)\bigr) \;\subseteq\; \mathsf{PCP}^{\mathcal{O}}\bigl(2^{\poly(n)},\, O(1)\bigr).
+  \]
+  \item \textbf{Constant-round, logarithmic-message polynomial-length barrier:} Every single-round $q_i$-query channel on $l_i$ qubits acts within the Pauli-$q_i$-local operator subspace of dimension $\sum_{j=0}^{q_i} 3^j \binom{l_i}{j} \le 4^{q_i} l_i^{q_i}$. Consequently, under the hypothesis $\mathsf{PromisePSPACE} \allowbreak \subseteq \allowbreak \mathsf{PromiseQPCP}(\poly(n), \allowbreak O(1))$, for \emph{every} classical oracle $\mathcal{O}$,
+  \[
+    \mathsf{SQIOP}^{\mathcal{O}}\bigl(h = O(1),\, l = \poly(n),\, v = O(\log n),\, q + d = O(1)\bigr) \;\subseteq\; \mathsf{QPCP}^{\mathcal{O}}\bigl(\poly(n),\, O(1)\bigr).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Part 1 (Row-encoded oracle transcript PCPP under $\mathsf{EXPSPACE} = \mathsf{NEXP}$).}
+Let $\V^{\mathcal{O}}$ be an $h(n)$-round strong qIOP verifier on input $x \in \{0,1\}^n$ ($h(n) \le \poly(n)$, $l(n) \le 2^{\poly(n)}$, $q(n) + d(n) = O(1)$) making at most $T_{\mathcal{O}}(n) \le \poly(n)$ queries to a classical oracle $\mathcal{O}$ on query strings of length at most $p(n) \le \poly(n)$, with gap $\Delta := c - s > 0$. Because $d(n) = O(1)$, all $\poly(n)$-bit oracle queries to $\mathcal{O}$ are issued by the verifier's polynomial-time classical randomized control $\mathsf{R}_{\mathrm{cl}}$. Let $T \in \{0,1\}^N$ ($N := \sum_{m=0}^{p(n)} 2^m \le 2^{p(n)+1} = 2^{\poly(n)}$) denote the active truth table of $\mathcal{O}$.
+
+Across all $h(n)$ rounds, $\mathsf{R}_{\mathrm{cl}}$ receives at most $d(n) = O(1)$ quantum measurement outcome bits $\mu \in \{0,1\}^{d(n)}$, alongside its internal random tape $r_{\mathrm{cl}} \in \{0,1\}^{R(n)}$ ($R(n) \le \poly(n)$). For any tape $r_{\mathrm{cl}}$ and candidate table $\widetilde{T} \in \{0,1\}^N$, simulating $\mathsf{R}_{\mathrm{cl}}$ sequentially along all $2^{d(n)} = O(1)$ branches $\mu \in \{0,1\}^{d(n)}$ against $\widetilde{T}$ visits an ordered list of at most $K_0 := 2^{d(n)} T_{\mathcal{O}}(n) = \poly(n)$ addresses $S(r_{\mathrm{cl}}, \widetilde{T}) = (z_1, \dots, z_{K_0}) \in [N]^{K_0}$ (padded with $z_1$ if fewer queries occur) and records $w(r_{\mathrm{cl}}, \widetilde{T}) := (\widetilde{T}_{z_1}, \dots, \widetilde{T}_{z_{K_0}}) \in \{0,1\}^{K_0}$. Set $u(r_{\mathrm{cl}}, \widetilde{T}) := (S(r_{\mathrm{cl}}, \widetilde{T}), w(r_{\mathrm{cl}}, \widetilde{T})) \in \{0,1\}^{B_0}$ where $B_0 := K_0 (\lceil \log_2 N \rceil + 1) = \poly(n)$. By induction on chronological query steps along each branch $\mu$, whenever $u(r_{\mathrm{cl}}, \widetilde{T}) = u(r_{\mathrm{cl}}, T)$, the conditional $h(n)$-round verifier channel on tape $r_{\mathrm{cl}}$ is identical under $\widetilde{T}$ and $T$.
+
+Fix a polynomial-time binary linear code $\ECC_{\mathrm{row}} : \{0,1\}^{B_0} \to \{0,1\}^{M_{\mathrm{row}}}$ ($M_{\mathrm{row}} = \Theta(B_0) = \poly(n)$) of constant relative minimum distance $\delta_{\mathrm{row}} \in (0, 1)$, and let $A_{\mathrm{enc}}(\widetilde{T}) \in \{0,1\}^{M_A}$ ($M_A := 2^{R(n)} M_{\mathrm{row}} = 2^{\poly(n)}$) be the array whose row $r_{\mathrm{cl}}$ is $\ECC_{\mathrm{row}}(u(r_{\mathrm{cl}}, \widetilde{T}))$. Computing $\omega(\V^{\widetilde{T}})$ on $l(n) \le 2^{\poly(n)}$ qubits reduces to a $2^{2^{\poly(n)}}$-dimensional SDP decidable in $\mathrm{DSPACE}(2^{\poly(n)}) = \mathsf{EXPSPACE}$ by scaling the space-bounded solver of~\cite{JJUW11} up by one exponential. Under $\mathsf{EXPSPACE} = \mathsf{NEXP}$, a constant-query PCPP~\cite{BGHSV06} of length $2^{\poly(n)}$ certifies at constant proximity $\delta_{\mathrm{prox}} := \Delta \delta_{\mathrm{row}} / 16 = \Omega(1)$ that $A \in \{0,1\}^{M_A}$ is $\delta_{\mathrm{prox}}$-close to $A_{\mathrm{enc}}(\widetilde{T})$ for some $\widetilde{T}$ with $\omega(\V^{\widetilde{T}}) \ge c$.
+
+The static $\mathsf{PCP}^{\mathcal{O}}(2^{\poly(n)}, O(1))$ proof is $(A, \pi_{\mathrm{PCPP}})$. The verifier (i) runs the PCPP check at proximity $\delta_{\mathrm{prox}}$ (soundness error $\le 1/6$, $O(1)$ proof queries), and (ii) repeats $t_0 := \lceil 8 / (\Delta \delta_{\mathrm{row}}) \rceil = O(1)$ times: sample $r_{\mathrm{cl}} \in_R \{0,1\}^{R(n)}$, query $\mathcal{O}$ at most $K_0 = \poly(n)$ times to compute $C^*(r_{\mathrm{cl}}) := \ECC_{\mathrm{row}}(u(r_{\mathrm{cl}}, T))$, sample $j \in_R [M_{\mathrm{row}}]$, read one proof bit $A[r_{\mathrm{cl}}, j]$, and reject if $A[r_{\mathrm{cl}}, j] \neq C^*(r_{\mathrm{cl}})_j$. Completeness is $1$. On a \texttt{NO} oracle ($\omega(\V^T) \le c - \Delta$), if $A$ is $\delta_{\mathrm{prox}}$-close to $A_{\mathrm{enc}}(\widetilde{T})$ with $\omega(\V^{\widetilde{T}}) \ge c$, at least a $\Delta$-fraction of rows satisfy $u(r_{\mathrm{cl}}, \widetilde{T}) \neq u(r_{\mathrm{cl}}, T)$ (hence codeword distance $\ge \delta_{\mathrm{row}} M_{\mathrm{row}}$), while by Markov's inequality at most a $(\Delta/4)$-fraction of rows satisfy $\dHam(A[r_{\mathrm{cl}}, \cdot], \ECC_{\mathrm{row}}(u(r_{\mathrm{cl}}, \widetilde{T}))) \ge (\delta_{\mathrm{row}}/4) M_{\mathrm{row}}$. By the triangle inequality, at least a $(3\Delta/4)$-fraction of rows differ from $C^*(r_{\mathrm{cl}})$ in $\ge (3\delta_{\mathrm{row}}/4) M_{\mathrm{row}}$ positions, so step~(ii) accepts with probability at most $(1 - 9\Delta\delta_{\mathrm{row}}/16)^{t_0} \le e^{-9/2} < 1/6$.
+
+\medskip
+\noindent\textbf{Part 2 (Pauli-local operator comb and empirical Hoeffding estimation).}
+Every $K \in \C^{2 \times 2}$ expands uniquely in the orthogonal Pauli basis $\{I, X, Y, Z\}$ as $K = \frac{1}{2}(\Tr(K) I + \Tr(XK) X + \Tr(YK) Y + \Tr(ZK) Z)$ (\texttt{pauli\_\allowbreak two\_\allowbreak by\_\allowbreak two\_\allowbreak decomposition}). Tensoring across $q_i$ queried coordinates out of $l_i(n)$, every Kraus operator of a $q_i$-query channel lies in the Pauli-$q_i$-local subspace of dimension $D_i := \sum_{j=0}^{q_i} 3^j \binom{l_i(n)}{j} \le 4^{q_i} l_i(n)^{q_i}$. For $h = O(1)$, $l_i(n) = \poly(n)$, $q + d = O(1)$, and $v(n) = O(\log n)$ ($2^{v(n)} = \poly(n)$ transcripts), the $h$-round verifier comb $\mathcal{C}(\V_x^{\mathcal{O}})$ lies in a fixed operator space of dimension $D_{\mathrm{comb}} \le 2^{v(n)} \prod_{i=1}^h D_i^2 = \poly(n)$. Sampling $M_{\mathrm{emp}} = \Theta(D_{\mathrm{comb}}^2 \log(D_{\mathrm{comb}}) / \Delta^2) = \poly(n)$ random tapes and making $\le M_{\mathrm{emp}} 2^{d(n)} T_{\mathcal{O}}(n) = \poly(n)$ oracle queries produces an explicit oracle-free comb $\widehat{\mathcal{C}}$ satisfying $|\omega(\widehat{\mathcal{C}}) - \omega(\V_x^{\mathcal{O}})| \le \Delta/4$ with probability $\ge 1 - 2^{-n}$. Deciding $\omega(\widehat{\mathcal{C}}) \ge c - \Delta/4$ vs.\ $\le s + \Delta/4$ lies in $\mathsf{PromiseQIP} = \mathsf{PromisePSPACE}$~\cite{JJUW11}, which under $\mathsf{PromisePSPACE} \subseteq \mathsf{PromiseQPCP}(\poly(n), O(1))$ reduces to $\mathsf{QPCP}^{\mathcal{O}}(\poly(n), O(1))$.
+\end{proof}
+
+\section{Verification Alignment Table}
+
+Table~\ref{tab:verification} maps each mathematical component of our classification to its machine-checked theorem in \texttt{lean/PC14332.lean} (Lean~4.35.0, zero \texttt{sorry}) and its independent standard-library verification test in \texttt{verify\_pc14332.py}.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{0.39\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.15\textwidth} @{}}
+\toprule
+\textbf{Mathematical Statement} & \textbf{Lean 4.35.0 Theorem (\texttt{PC14332.lean})} & \textbf{Python Check} \\
+\midrule
+Sharp 1-Lipschitz projection probability bound (Lemma~\ref{lem:lipschitz}) &
+\texttt{proj\_prob\_diff\_sq\_le}, \texttt{accProb\_diff\_le\_stateDist} &
+\texttt{P1} \\
+Exact partial-trace no-signaling $\Tr_{\mathsf{W}_0}(Z_{y^*}\rho Z_{y^*}) = \Tr_{\mathsf{W}_0}(\rho)$ &
+\texttt{accProb\_phaseMark} &
+\texttt{P1} \\
+Superposition-SWAP commutator localization \& injective Cauchy-Schwarz (Lemma~\ref{lem:commutator}) &
+\texttt{superSwap\_phaseMark\_comm\_off\_support}, \texttt{superSwap\_phaseMark\_comm\_normSq\_le}, \texttt{sum\_superSwap\_phaseMark\_comm\_le} &
+\texttt{P1} \\
+Multi-query adaptive circuit \& reverse-hybrid register-reuse bound (Theorem~\ref{thm:bb-impossibility}) &
+\texttt{sum\_runSteps\_phaseMark\_comm\_le}, \texttt{single\_call\_phaseMark\_gap\_le}, \texttt{reverse\_hybrid\_two\_sided\_gap\_le} &
+\texttt{P1}, \texttt{P2}, \texttt{N1} \\
+Universal classical strategy-tree black-box compiler (Theorem~\ref{thm:classical-tree}) &
+\texttt{classical\_strategy\_tree\_exact}, \texttt{classical\_pcp\_exists\_iff\_iop\_exists} &
+\texttt{P3} \\
+Degree-2 sumcheck collision bound \& unique-decoding non-switching (Theorem~\ref{thm:public-separation}(1)) &
+\texttt{quadratic\_collision\_card\_le\_two}, \texttt{unique\_decoding\_non\_switching} &
+\texttt{P4}, \texttt{N4}, \texttt{N5} \\
+Walsh-Hadamard identity $H_m^2 = 2^m I$ \& $\F_p$ rank-1 lower bound (Theorem~\ref{thm:public-separation}(2)) &
+\texttt{hadamardMatrix\_mul\_self}, \texttt{hadamard\_ne\_sum\_rank\_one\_of\_lt} &
+\texttt{P5}, \texttt{N3}, \texttt{N6} \\
+Exact zero quantum-query expectation gap for $2Q < 2^m$ (Theorem~\ref{thm:public-separation}(2)) &
+\texttt{quantum\_query\_zero\_gap\_of\_lt} &
+\texttt{P5}, \texttt{N2} \\
+Marriott-Watrous 2D eigenplane \& maximally-mixed elimination (Theorem~\ref{thm:public-separation}(3)) &
+\texttt{marriott\_watrous\_two\_step\_prob}, \texttt{maximally\_mixed\_domination}, \texttt{qpcp\_witness\_query\_lower\_bound} &
+\texttt{P5} \\
+Single-qubit Pauli basis decomposition for constant-query combs (Theorem~\ref{thm:barriers}(2)) &
+\texttt{pauli\_two\_by\_two\_decomposition} &
+\texttt{P6} \\
+\bottomrule
+\end{tabularx}
+\caption{Correspondence between mathematical theorems, Lean~4.35.0 formalization, and Python checks.}
+\label{tab:verification}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{Aar12}
+S.~Aaronson, \emph{Impossibility of succinct quantum proofs for collision-freeness}, Quantum Information \& Computation \textbf{12}(1--2), 21--28 (2012); \texttt{arXiv:1101.0403}.
+
+\bibitem{ABCY22}
+G.~Arnon, A.~Bhangale, A.~Chiesa, and E.~Yogev, \emph{A toolbox for barriers on interactive oracle proofs}, Theory of Cryptography Conference (TCC 2022), LNCS \textbf{13747}, 447--466 (2022).
+
+\bibitem{AS04}
+S.~Aaronson and Y.~Shi, \emph{Quantum lower bounds for the collision and the element distinctness problems}, Journal of the ACM \textbf{51}(4), 595--605 (2004).
+
+\bibitem{BCS16}
+E.~Ben-Sasson, A.~Chiesa, and N.~Spooner, \emph{Interactive oracle proofs}, Theory of Cryptography Conference (TCC 2016-B), LNCS \textbf{9986}, 31--60 (2016).
+
+\bibitem{BGHSV06}
+E.~Ben-Sasson, O.~Goldreich, P.~Harsha, M.~Sudan, and S.~Vadhan, \emph{Robust PCPs of proximity, shorter PCPs, and applications to coding}, SIAM Journal on Computing \textbf{36}(4), 889--974 (2006).
+
+\bibitem{CH26}
+A.~Chiesa and Z.~Hu, \emph{Succinct arguments for QMA in the quantum random oracle model}, \texttt{arXiv:2609.37429} (2026).
+
+\bibitem{JJUW11}
+R.~Jain, Z.~Ji, S.~Upadhyay, and J.~Watrous, \emph{QIP = PSPACE}, Journal of the ACM \textbf{58}(6), Article~30 (2011).
+
+\bibitem{LFKN92}
+C.~Lund, L.~Fortnow, H.~Karloff, and N.~Nisan, \emph{Algebraic methods for interactive proof systems}, Journal of the ACM \textbf{39}(4), 859--868 (1992).
+
+\bibitem{MW05}
+C.~Marriott and J.~Watrous, \emph{Quantum Arthur-Merlin games}, Computational Complexity \textbf{14}(2), 122--152 (2005).
+
+\bibitem{RRR16}
+O.~Reingold, G.~N.~Rothblum, and R.~D.~Rothblum, \emph{Constant-round interactive proofs for delegating computation}, Proceedings of the 48th Annual ACM Symposium on Theory of Computing (STOC 2016), 49--62 (2016).
+
+\bibitem{SV25}
+J.~Sun and T.~Vidick, \emph{Quantum interactive oracle proofs}, Theory of Cryptography Conference (TCC 2025), LNCS \textbf{16311}, 423--455 (2025); full version \texttt{arXiv:2601.12874}.
+
+\bibitem{SV26}
+J.~Sun and T.~Vidick, \emph{Probabilistically checking quantum proofs, with interaction}, Computational Complexity Conference (CCC 2026); \texttt{arXiv:2606.09588}.
+
+\end{thebibliography}
+
+\end{document}
