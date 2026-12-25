@@ -409,7 +409,7 @@ def build_bch_15_5_7():
             if (msg >> bit) & 1:
                 cw ^= (gen_poly << bit)
         codewords.append(cw)
-    d_min = min((c1 ^ c2).bit_count() for i, c1 in enumerate(codewords) for c2 in codewords[i + 1:])
+    d_min = min(bin(c1 ^ c2).count("1") for i, c1 in enumerate(codewords) for c2 in codewords[i + 1:])
     assert d_min == 7, f"Expected d_min = 7, got {d_min}"
     return codewords, d_min
 
@@ -498,7 +498,7 @@ def check_p4_theorem3_degree2_sumcheck_and_unique_decoding():
     r_prox = 3  # 2 * r_prox = 6 < 7 = d_min (strictly inside unique-decoding radius!)
     max_close_codewords = 0
     for received in range(1 << 15):
-        close = sum(1 for cw in codewords if (received ^ cw).bit_count() <= r_prox)
+        close = sum(1 for cw in codewords if bin(received ^ cw).count("1") <= r_prox)
         max_close_codewords = max(max_close_codewords, close)
     assert max_close_codewords == 1, f"Unique decoding violated: {max_close_codewords}"
     return (
@@ -520,7 +520,7 @@ def check_p5_theorem3_hadamard_zero_gap_and_marriott_watrous():
         for m in (1, 2, 3):
             dim = 1 << m
             h_mat = [
-                [(p - 1 if ((za & zb).bit_count() & 1) else 1) for zb in range(dim)]
+                [(p - 1 if (bin(za & zb).count("1") & 1) else 1) for zb in range(dim)]
                 for za in range(dim)
             ]
             for i in range(dim):
@@ -543,7 +543,7 @@ def check_p5_theorem3_hadamard_zero_gap_and_marriott_watrous():
             for zb in range(4)
         ]
 
-    lam3 = [(p3 - 1 if ((za & zb).bit_count() & 1) else 1) for za in range(4) for zb in range(4)]
+    lam3 = [(p3 - 1 if (bin(za & zb).count("1") & 1) else 1) for za in range(4) for zb in range(4)]
     rows81 = [eval_vec_p3(pt) for pt in pts3]
     assert rank_mod_p(rows81, p3) == 16
 
@@ -815,10 +815,10 @@ def tamper_n5_proximity_exceeding_unique_decoding_radius():
     assert d_min == 7
     r_bad = 4  # 2 * r_bad = 8 > 7 = d_min!
     # Pick codeword 0 (0^15) and a weight-7 codeword c_w7, and flip 3 of the 7 support bits of c_w7:
-    c_w7 = next(cw for cw in codewords if cw.bit_count() == 7)
+    c_w7 = next(cw for cw in codewords if bin(cw).count("1") == 7)
     ones_pos = [b for b in range(15) if (c_w7 >> b) & 1]
     ambiguous_word = sum(1 << b for b in ones_pos[:4])  # distance 4 from 0^15 and distance 3 from c_w7!
-    close_cws = [cw for cw in codewords if (ambiguous_word ^ cw).bit_count() <= r_bad]
+    close_cws = [cw for cw in codewords if bin(ambiguous_word ^ cw).count("1") <= r_bad]
     assert len(close_cws) >= 2, "Tamper N5 failed to witness dual-codeword ambiguity!"
     return f"detected dual-codeword adaptive-switching ambiguity at r={r_bad} > 7/2 ({len(close_cws)} valid codewords)"
 
@@ -833,7 +833,7 @@ def tamper_n6_characteristic_two_hadamard_collapse():
     m = 3
     dim = 1 << m
     h_mod2 = [
-        [(p_bad - 1 if ((za & zb).bit_count() & 1) else 1) % p_bad for zb in range(dim)]
+        [(p_bad - 1 if (bin(za & zb).count("1") & 1) else 1) % p_bad for zb in range(dim)]
         for za in range(dim)
     ]
     rk = rank_mod_p(h_mod2, p_bad)
